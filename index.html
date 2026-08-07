@@ -390,6 +390,31 @@ textarea.m-input { resize:vertical; line-height:1.6; }
   font-size:13px; font-weight:700; cursor:pointer; flex:none; transition:transform .12s;
 }
 #toast .t-btn:active { transform:scale(.94); }
+
+/* ===== 手机端专项优化 ===== */
+@media (max-width:480px) {
+  header { padding:8px 12px; padding-top:calc(8px + env(safe-area-inset-top)); }
+  #menuBtn, #headEditBtn { width:44px; height:44px; }
+  #pageTitle { font-size:19px; }
+  main { padding-left:12px; padding-right:12px; padding-top:calc(70px + env(safe-area-inset-top)); }
+  .date-btn { width:44px; height:44px; }
+  .d-date { font-size:20px; }
+  .progress-card { padding:15px 16px; }
+  .task-item { padding:15px 14px; }
+  .task-check { width:28px; height:28px; }
+  .task-add { padding:10px 12px 14px; }
+  .task-add input, .m-input { font-size:16px; }   /* 16px 防 iOS 聚焦自动放大 */
+  .task-add button { padding:0 18px; }
+  .sub-card .sc-main { padding:15px 14px; }
+  .sub-card .sc-check { width:26px; height:26px; }
+  .modal { padding:22px 18px calc(26px + env(safe-area-inset-bottom)); }
+  .m-btn { padding:15px; }
+  .countdown-card { width:140px; }
+  .drawer-head { padding:22px 18px 18px; padding-top:calc(22px + env(safe-area-inset-top)); }
+  .nav-item { padding:13px 12px; }
+  .wk-cell .wk-d { width:36px; height:36px; }
+  #toast { left:12px; right:12px; }
+}
 </style>
 </head>
 <body>
@@ -561,7 +586,7 @@ function renderToday() {
     <div class="task-card">
       <div class="tc-head"><span>📌 任务清单</span><button id="clearDone">清除已完成</button></div>
       <div class="task-list" id="taskList"></div>
-      <div class="task-add"><input id="newTask" placeholder="今天要做点啥?"><button id="addTask">添加</button></div>
+      <div class="task-add"><input id="newTask" placeholder="今天要做点啥?" enterkeyhint="done"><button id="addTask">添加</button></div>
     </div>
   </div>`;
   content.innerHTML = h;
@@ -913,9 +938,28 @@ function checkReminders() {
 }
 
 /* ================= 全局事件 ================= */
-menuBtn.onclick = () => { drawer.classList.add('show'); overlay.classList.add('show'); };
+function openDrawer() { drawer.classList.add('show'); overlay.classList.add('show'); }
 function closeDrawer() { drawer.classList.remove('show'); overlay.classList.remove('show'); }
+menuBtn.onclick = openDrawer;
 overlay.onclick = closeDrawer;
+
+/* 抽屉滑动手势:屏幕左缘右滑打开,抽屉内左滑关闭 */
+(function(){
+  let startX = 0, startY = 0, tracking = false;
+  document.addEventListener('touchstart', e => {
+    const t = e.changedTouches[0];
+    startX = t.clientX; startY = t.clientY; tracking = true;
+  }, {passive:true});
+  document.addEventListener('touchend', e => {
+    if (!tracking) return; tracking = false;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - startX, dy = t.clientY - startY;
+    if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 1.5) return;
+    const isOpen = drawer.classList.contains('show');
+    if (!isOpen && startX <= 28 && dx > 0) openDrawer();
+    else if (isOpen && dx < 0) closeDrawer();
+  }, {passive:true});
+})();
 
 navList.onclick = e => {
   const del = e.target.closest('.ni-del');
