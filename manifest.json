@@ -1,0 +1,17 @@
+{
+  "name": "我的工作台",
+  "short_name": "工作台",
+  "description": "每天进步一点点:每日计划、习惯打卡、考试倒计时",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#eef3ff",
+  "theme_color": "#5b8def",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
