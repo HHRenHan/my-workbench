@@ -190,7 +190,7 @@ main {
   box-shadow:var(--shadow); margin-bottom:14px; display:flex; align-items:center; gap:16px;
   border:1px solid rgba(255,255,255,.8);
 }
-.progress-ring { width:58px; height:58px; flex:none; position:relative; }
+.progress-ring { width:76px; height:76px; flex:none; position:relative; }
 .progress-ring svg { transform:rotate(-90deg); }
 .progress-ring .ring-num {
   position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
@@ -398,26 +398,65 @@ textarea.m-input { resize:vertical; line-height:1.6; }
 /* ===== 手机端专项优化 ===== */
 @media (max-width:480px) {
   header { padding:8px 12px; padding-top:calc(8px + env(safe-area-inset-top)); }
-  #menuBtn, #headEditBtn { width:44px; height:44px; }
+  #menuBtn, #headEditBtn { width:44px; height:44px; border-radius:16px; }
   #pageTitle { font-size:19px; }
-  main { padding-left:12px; padding-right:12px; padding-top:calc(70px + env(safe-area-inset-top)); }
-  .date-btn { width:44px; height:44px; }
-  .d-date { font-size:20px; }
-  .progress-card { padding:15px 16px; }
-  .task-item { padding:15px 14px; }
-  .task-check { width:28px; height:28px; }
-  .task-add { padding:10px 12px 14px; }
+  main { padding-left:14px; padding-right:14px; padding-top:calc(70px + env(safe-area-inset-top)); }
+
+  /* 日期栏更大气 */
+  .date-btn { width:44px; height:44px; border-radius:15px; }
+  .datebar .d-date { font-size:26px; font-weight:800; }
+  .datebar .d-week { font-size:13px; }
+
+  /* 进度卡:更大进度环,更宽松 */
+  .progress-card { border-radius:24px; padding:20px; gap:18px; margin-bottom:16px; }
+  .progress-ring { width:76px; height:76px; }
+  .progress-ring svg { width:76px; height:76px; }
+  .progress-ring .ring-num { font-size:17px; }
+  .progress-txt .p-main { font-size:17px; }
+  .progress-txt .p-sub { font-size:13px; }
+
+  /* 倒计时卡更精致 */
+  .countdown-card { width:150px; border-radius:20px; padding:16px; }
+  .countdown-card .cd-days { font-size:30px; }
+  .countdown-card .cd-name { font-size:13.5px; }
+
+  /* 任务卡 */
+  .task-card { border-radius:24px; }
+  .task-item { padding:16px 16px; gap:14px; }
+  .task-check { width:30px; height:30px; }
+  .task-text { font-size:16px; }
+  .task-add { padding:10px 12px 16px; }
+  .task-add input { border-radius:16px; padding:13px 16px; }
   .task-add input, .m-input { font-size:16px; }   /* 16px 防 iOS 聚焦自动放大 */
-  .task-add button { padding:0 18px; }
-  .sub-card .sc-main { padding:15px 14px; }
-  .sub-card .sc-check { width:26px; height:26px; }
-  .modal { padding:22px 18px calc(26px + env(safe-area-inset-bottom)); }
-  .m-btn { padding:15px; }
-  .countdown-card { width:140px; }
-  .drawer-head { padding:22px 18px 18px; padding-top:calc(22px + env(safe-area-inset-top)); }
-  .nav-item { padding:13px 12px; }
+  .task-add button { border-radius:16px; padding:0 20px; }
+  .task-card .tc-head { padding:14px 16px; }
+
+  /* 项目页 */
+  .sub-card { border-radius:20px; }
+  .sub-card .sc-main { padding:16px 14px; gap:14px; }
+  .sub-card .sc-check { width:27px; height:27px; }
+  .sc-name { font-size:16px; }
+  .add-sub-btn { border-radius:20px; padding:16px; }
+
+  /* 弹层 */
+  .modal { padding:24px 18px calc(28px + env(safe-area-inset-bottom)); border-radius:28px 28px 0 0; }
+  .m-btn { padding:15px; border-radius:16px; }
+  .m-input { border-radius:15px; }
+
+  /* 抽屉更沉浸 */
+  #drawer { width:88%; border-radius:0 24px 24px 0; }
+  .drawer-head { padding:24px 18px 20px; padding-top:calc(24px + env(safe-area-inset-top)); }
+  .nav-item { padding:14px 12px; border-radius:16px; }
+  .nav-item .ni-icon { width:40px; height:40px; }
+
+  /* 打卡日历 */
   .wk-cell .wk-d { width:36px; height:36px; }
-  #toast { left:12px; right:12px; }
+
+  /* 提醒横幅 */
+  #toast { left:12px; right:12px; border-radius:20px; }
+
+  /* 版本号 */
+  .ver-tag { margin-top:26px; }
 }
 </style>
 </head>
@@ -554,7 +593,7 @@ function renderToday() {
   const tasks = db.tasks[curDate] || [];
   const done = tasks.filter(t=>t.done).length;
   const pct = tasks.length ? Math.round(done/tasks.length*100) : 0;
-  const C = 2*Math.PI*22, off = C*(1-pct/100);
+  const C = 2*Math.PI*28, off = C*(1-pct/100);
   const d = new Date(curDate+'T00:00:00');
   const week = ['日','一','二','三','四','五','六'][d.getDay()];
   const isToday = curDate===todayStr();
@@ -572,12 +611,12 @@ function renderToday() {
     ${countdownHtml()}
     <div class="progress-card">
       <div class="progress-ring">
-        <svg width="58" height="58">
+        <svg width="76" height="76">
           <defs><linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#5b8def"/><stop offset="100%" stop-color="#8b7cf6"/>
           </linearGradient></defs>
-          <circle cx="29" cy="29" r="22" fill="none" stroke="#eef1f8" stroke-width="6"/>
-          <circle cx="29" cy="29" r="22" fill="none" stroke="url(#ringGrad)" stroke-width="6" stroke-linecap="round"
+          <circle cx="38" cy="38" r="28" fill="none" stroke="#eef1f8" stroke-width="7"/>
+          <circle cx="38" cy="38" r="28" fill="none" stroke="url(#ringGrad)" stroke-width="7" stroke-linecap="round"
             stroke-dasharray="${C}" stroke-dashoffset="${off}"/>
         </svg>
         <div class="ring-num">${pct}%</div>
